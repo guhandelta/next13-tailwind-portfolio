@@ -62,3 +62,13 @@ test('loads additional uploads and playlist videos without replacing the existin
   await expect(dialog.getByRole('heading', { name: 'Playlist 1' })).toBeVisible()
   await expect(dialog.getByRole('heading', { name: 'Playlist 2' })).toBeVisible()
 })
+
+test('shows real channel uploads and a public playlist without an API key', async ({ page }) => {
+  // Use the production API route directly so an accidentally empty catalog fails this test.
+  await page.goto('/videos')
+  await expect(page.getByText('Latest upload', { exact: true })).toBeVisible({ timeout: 10000 })
+  await expect(page.getByRole('heading', { name: 'Episode 1 The Territory Shift' })).toBeVisible()
+  await page.getByRole('button', { name: 'Languages through the other lens' }).click()
+  await expect(page.getByRole('dialog').getByRole('link', { name: /Episode 1 The Territory Shift/ }))
+    .toHaveAttribute('href', 'https://www.youtube.com/watch?v=nJjm7Z00d2I')
+})

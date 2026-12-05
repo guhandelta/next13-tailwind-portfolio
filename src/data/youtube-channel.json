@@ -1,0 +1,81 @@
+{
+  "items": [
+    {
+      "id": "nJjm7Z00d2I",
+      "title": "Episode 1 The Territory Shift",
+      "published": "2026-12-05T05:00:20+00:00"
+    },
+    {
+      "id": "DpmkYiN6brM",
+      "title": "The Autopsy of a 200 OK   Tracing AI Failures from UI to Retriev",
+      "published": "2026-12-04T17:15:06+00:00"
+    },
+    {
+      "id": "GUBqTgzJN0o",
+      "title": "Architecting the Boundaried AI   From FastAPI to LangGraph",
+      "published": "2026-12-03T16:52:20+00:00"
+    },
+    {
+      "id": "aYvP6ZrCdEg",
+      "title": "FastAPI for JavaScript x TypeScript Developers",
+      "published": "2026-12-02T22:40:44+00:00"
+    },
+    {
+      "id": "eDDD33MSmso",
+      "title": "From Components to Contracts Python for UI Developers",
+      "published": "2026-12-02T09:49:14+00:00"
+    },
+    {
+      "id": "MJgMXoPtYFM",
+      "title": "The Great Frontend Rewrite",
+      "published": "2026-11-29T22:40:21+00:00"
+    },
+    {
+      "id": "OjQzXo4VISU",
+      "title": "Guhaprasaanth Nandagopal Live Stream",
+      "published": "2017-05-05T00:14:35+00:00"
+    }
+  ],
+  "playlists": [
+    {
+      "id": "PLA9NnZ1JNMfQ",
+      "title": "Language leap JS -> Python",
+      "items": [
+        {
+          "id": "nJjm7Z00d2I",
+          "title": "Episode 1 The Territory Shift"
+        }
+      ]
+    },
+    {
+      "id": "PLZaWk3ykCJZo",
+      "title": "Languages through the other lens",
+      "items": [
+        {
+          "id": "nJjm7Z00d2I",
+          "title": "Episode 1 The Territory Shift"
+        }
+      ]
+    },
+    {
+      "id": "PL02D10B081C10E4A7",
+      "title": "Spanish",
+      "items": [
+        {
+          "id": "_yELiRX8wSw",
+          "title": "Learn Spanish for beginners - Spanish Alphabet"
+        }
+      ]
+    },
+    {
+      "id": "FL59rNuAbYgOS-IWkQz3tw1g",
+      "title": "Favorites",
+      "items": [
+        {
+          "id": "_yELiRX8wSw",
+          "title": "Learn Spanish for beginners - Spanish Alphabet"
+        }
+      ]
+    }
+  ]
+}

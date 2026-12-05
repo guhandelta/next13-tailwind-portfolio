@@ -106,10 +106,16 @@ test('the enabled game page is unlisted and points to the supplied game', async 
   await expect(page.getByRole('heading', { name: 'Crack the Ledger' })).toBeVisible()
 })
 
-test('the video API has an empty state and rejects invalid requests', async ({ request }) => {
-  // Exercise the real route without secrets and verify invalid input stops at our server.
-  const empty = await request.get('/api/videos')
-  expect(await empty.json()).toEqual({ items: [], playlists: [], channelUrl: null })
+test('the video API serves the public catalog without a key and rejects invalid requests', async ({ request }) => {
+  // The public route can use the committed snapshot even if YouTube is unreachable.
+  const catalog = await request.get('/api/videos')
+  const data = await catalog.json()
+  expect(data.channelUrl).toBe('https://www.youtube.com/@guhandelta')
+  expect(data.items.some(({ id }) => id === 'nJjm7Z00d2I')).toBe(true)
+  expect(data.playlists.some(({ id }) => id === 'PLZaWk3ykCJZo')).toBe(true)
+  const playlist = await request.get('/api/videos?playlist=PLZaWk3ykCJZo')
+  expect((await playlist.json()).items).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'nJjm7Z00d2I' })]))
+  expect((await request.get('/api/videos?playlist=unknown')).status()).toBe(404)
   expect((await request.post('/api/videos')).status()).toBe(405)
   expect((await request.get('/api/videos?playlist=invalid%20id')).status()).toBe(400)
   expect((await request.get('/api/videos?page=invalid%20code')).status()).toBe(400)

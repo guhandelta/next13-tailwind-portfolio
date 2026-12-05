@@ -7,10 +7,13 @@ Use Node.js 20.9 or newer and npm. Run `npm ci`, then `npm run dev`
 to open the site on port 4000. Run `npm run lint` and `npm run build`
 to check changes before deploying.
 
-To enable Videos, set `YOUTUBE_API_KEY` and either
-`YOUTUBE_CHANNEL_ID` or `YOUTUBE_CHANNEL_HANDLE` in `.env.local` and
-your hosting environment. Enable YouTube Data API v3 for that key.
-The key is used only on the server.
+Videos uses the public `@guhandelta` upload feed by default. The verified
+snapshot in `src/data/youtube-channel.json` supplies older uploads and
+public playlist cards without a key, and keeps the page populated if the
+feed is unavailable. Refresh the snapshot when playlist contents change.
+For live playlist updates and full upload pagination, set a server-only
+`YOUTUBE_API_KEY` with YouTube Data API v3 enabled. The matching channel
+is already configured by default.
 
 The Projects sampler uses the trail and RNG modules from Syndicate Ledger
 at revision ea2045c. If those generators change upstream, sync
@@ -35,8 +38,8 @@ marked noindex. Anyone with its URL can open it.
   require continuous GPU work or block browsing on devices without WebGL.
 - The puzzle UI calls the game’s own generators and solver. It runs in the
   browser so replay does not require a database or a separate service.
-- Videos uses YouTube’s public uploads and playlist APIs with server-side
-  credentials. Playlist contents load when opened to limit API calls.
+- Videos uses the public Atom feed and a saved playlist catalog by default.
+  An optional server-only key enables the full YouTube Data API.
 - Articles stays on the existing Medium feed. The built-in article archive
   remains available when the feed is slow or unavailable.
 
