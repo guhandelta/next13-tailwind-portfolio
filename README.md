@@ -15,6 +15,9 @@ For live playlist updates and full upload pagination, set a server-only
 `YOUTUBE_API_KEY` with YouTube Data API v3 enabled. The matching channel
 is already configured by default.
 
+Visitors can launch either deployment of Syndicate Ledger from the
+Crack the Ledger section on `/Projects`.
+
 The Projects sampler uses the trail and RNG modules from Syndicate Ledger
 at revision ea2045c. If those generators change upstream, sync
 `src/vendor/ledger` from `src/engine/trail.ts` and `src/engine/rng.ts`.

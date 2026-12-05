@@ -17,7 +17,6 @@ export default async function LedgerRoom() {
     <main className="text-dark dark:text-light">
       <Layout>
         <h1 className="text-4xl font-bold">Syndicate Ledger</h1>
-        <a className="mt-5 inline-block underline" href="https://syndicate-ledger.vercel.app/#/t" target="_blank" rel="noopener noreferrer">Open the full game on Syndicate Ledger ↗</a>
         <LedgerPuzzle />
       </Layout>
     </main>

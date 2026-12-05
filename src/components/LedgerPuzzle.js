@@ -1,3 +1,4 @@
+import LedgerGameLinks from './LedgerGameLinks'
 import { normalizeAnswer } from '@/lib/ledger-answer.mjs'
 import { useId, useState } from 'react'
 import { genPattern, genTimetable, solveTrail } from '@/vendor/ledger/trail'
@@ -65,6 +66,7 @@ export default function LedgerPuzzle() {
           </form>
           {hint && <p className="mt-3 text-emerald-200">{puzzle.data.variant === 'pattern' ? 'Compare neighboring amounts. If the difference changes, try multiplying by a small number and then adding or subtracting.' : 'Add the walking time to the sign-in time. Cross out any ferry marked not sailing.'}</p>}
           <p className="mt-2 min-h-6" role="status">{feedback}</p>
+      <LedgerGameLinks />
     </section>
   )
 }

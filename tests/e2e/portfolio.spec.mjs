@@ -102,7 +102,7 @@ test('the enabled game page is unlisted and points to the supplied game', async 
   const response = await page.goto('http://localhost:4101/ledger-room')
   expect(response.status()).toBe(200)
   expect(response.headers()['x-robots-tag']).toContain('noindex')
-  await expect(page.getByRole('link', { name: /Open the full game/ })).toHaveAttribute('href', 'https://syndicate-ledger.vercel.app/#/t')
+  await expect(page.getByRole('link', { name: /Play the full game on Vercel/ })).toHaveAttribute('href', 'https://syndicate-ledger.vercel.app/')
   await expect(page.getByRole('heading', { name: 'Crack the Ledger' })).toBeVisible()
 })
 
@@ -163,4 +163,18 @@ test('keeps Experience light throughout scrolling when the OS uses dark mode', a
   await expect(lastRole).toBeVisible()
   await expect(lastRole).toHaveCSS('color', 'rgb(55, 65, 81)')
   await expect(body).toHaveCSS('background-color', 'rgb(245, 245, 245)')
+})
+
+test('launches either full game from the Projects sampler', async ({ page }) => {
+  // The public links are available even while the separate game room is disabled.
+  await page.goto('/Projects')
+  const demo = page.getByRole('region', { name: 'Crack the Ledger' })
+  for (const [label, href] of [
+    [/Play the full game on Vercel/, 'https://syndicate-ledger.vercel.app/'],
+    [/Play on GitHub Pages/, 'https://guhandelta.github.io/Syndicate-Ledger/#/town'],
+  ]) {
+    const link = demo.getByRole('link', { name: label })
+    await expect(link).toHaveAttribute('href', href)
+    await expect(link).toHaveAttribute('target', '_blank')
+  }
 })
