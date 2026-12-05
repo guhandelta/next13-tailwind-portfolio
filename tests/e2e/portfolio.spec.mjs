@@ -1,0 +1,145 @@
+import { test, expect } from '@playwright/test'
+import { makeRng } from '../../src/vendor/ledger/rng.mjs'
+import { genPattern, genTimetable, solveTrail } from '../../src/vendor/ledger/trail.mjs'
+
+test('main navigation renders without horizontal overflow or runtime errors', async ({ page }) => {
+  // A mocked feed failure should still leave the existing article archive usable.
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.route('**/api/medium-posts', (route) => route.fulfill({ status: 502, json: { error: 'Unavailable' } }))
+  await page.goto('/')
+  for (const [name, path] of [['About', '/about'], ['Experience', '/experience'], ['Projects', '/Projects'], ['Videos', '/videos'], ['Articles', '/Articles']]) {
+    await page.getByRole('navigation').getByRole('link', { name, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(path + '$'))
+    await expect(page.getByRole('main')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  }
+  await expect(page.getByText('Recent posts are temporarily unavailable.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'All Articles' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('filters projects and keeps the sampler usable without WebGL', async ({ page }) => {
+  // WebGL can be disabled on real devices. Filtering, themes, and play still work.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type.includes('webgl') ? null : original.call(this, type, ...args)
+    }
+  })
+  await page.goto('/Projects')
+  await expect(page.getByRole('heading', { name: 'Crack the Ledger' })).toBeVisible()
+  await expect(page.locator('.project-scene canvas')).toHaveCount(0)
+  await page.getByRole('button', { name: 'AI', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: '2 projects' })).toHaveCount(1)
+  await expect(page.getByRole('heading', { name: 'Kadhai Surukkam' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tanstack Query' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'All', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: '9 projects' })).toHaveCount(1)
+  const switchTheme = page.getByRole('button', { name: /Use (dark|light) theme/ })
+  const original = await switchTheme.getAttribute('aria-label')
+  await switchTheme.click()
+  await expect(switchTheme).not.toHaveAttribute('aria-label', original)
+})
+
+test('Three.js renders its decorative canvas without an animation loop', async ({ page }) => {
+  // Chromium's software WebGL covers the actual renderer rather than mocking Three.js.
+  await page.goto('/Projects')
+  await expect(page.locator('.project-scene canvas')).toBeVisible()
+})
+
+test('checks wrong and correct answers, shows a hint, and resets on a new case', async ({ page }) => {
+  // Control only the puzzle seed so both game families can be followed through the UI.
+  const pick = (kind) => Array.from({ length: 100 }, (_, seed) => seed).find((seed) => makeRng(seed).int(0, 1) === kind)
+  const seeds = [pick(0), pick(1)]
+  await page.addInitScript((initialSeed) => {
+    const original = crypto.getRandomValues.bind(crypto)
+    window.ledgerTestSeed = initialSeed
+    crypto.getRandomValues = (array) => {
+      if (array instanceof Uint32Array && array.length === 1) {
+        array[0] = window.ledgerTestSeed
+        return array
+      }
+      return original(array)
+    }
+  }, seeds[0])
+  await page.goto('/Projects')
+  const puzzle = page.getByRole('region', { name: 'Crack the Ledger' })
+  const answer = puzzle.getByRole('textbox')
+  await puzzle.getByRole('button', { name: 'Check answer' }).click()
+  await expect(puzzle.getByRole('status')).toHaveText('Enter a number to check your answer.')
+  await answer.fill('0')
+  await answer.press('Enter')
+  await expect(puzzle.getByRole('status')).toContainText('Try again')
+  await puzzle.getByRole('button', { name: 'Hint' }).click()
+  await expect(puzzle.getByText('Compare neighboring amounts.', { exact: false })).toBeVisible()
+  for (const [kind, generator] of [genPattern, genTimetable].entries()) {
+    const rng = makeRng(seeds[kind])
+    rng.int(0, 1)
+    const correct = solveTrail(generator(rng.int(1, 2), rng).data)
+    await answer.fill(kind === 0 ? correct : correct.replace(/^(..)/, '$1:'))
+    await answer.press('Enter')
+    await expect(puzzle.getByRole('status')).toHaveText('Case solved!')
+    if (kind === 0) {
+      // Change the seed explicitly so internal framework calls cannot consume the next case.
+      await page.evaluate((seed) => { window.ledgerTestSeed = seed }, seeds[1])
+      await puzzle.getByRole('button', { name: 'New puzzle' }).click()
+      await expect(answer).toHaveValue('')
+      await expect(puzzle.getByRole('status')).toBeEmpty()
+    }
+  }
+})
+
+test('keeps the separate game page disabled when no launch is configured', async ({ request }) => {
+  // Direct requests must not bypass the hold, even if someone guesses the route.
+  const response = await request.get('/ledger-room')
+  expect(response.status()).toBe(404)
+  expect(response.headers()['x-robots-tag']).toContain('noindex')
+})
+
+test('the enabled game page is unlisted and points to the supplied game', async ({ page }) => {
+  // Start a second server to exercise the launch switch without publishing the route.
+  const response = await page.goto('http://localhost:4101/ledger-room')
+  expect(response.status()).toBe(200)
+  expect(response.headers()['x-robots-tag']).toContain('noindex')
+  await expect(page.getByRole('link', { name: /Open the full game/ })).toHaveAttribute('href', 'https://syndicate-ledger.vercel.app/#/t')
+  await expect(page.getByRole('heading', { name: 'Crack the Ledger' })).toBeVisible()
+})
+
+test('the video API has an empty state and rejects invalid requests', async ({ request }) => {
+  // Exercise the real route without secrets and verify invalid input stops at our server.
+  const empty = await request.get('/api/videos')
+  expect(await empty.json()).toEqual({ items: [], playlists: [], channelUrl: null })
+  expect((await request.post('/api/videos')).status()).toBe(405)
+  expect((await request.get('/api/videos?playlist=invalid%20id')).status()).toBe(400)
+  expect((await request.get('/api/videos?page=invalid%20code')).status()).toBe(400)
+})
+
+test('preserves direct URLs, route metadata, and active navigation', async ({ page, request }) => {
+  // Direct visits and client navigation should both work after replacing the router.
+  await page.goto('/Education')
+  await expect(page).toHaveTitle('Education | Guhaprasaanth Nandagopal')
+  await page.getByRole('link', { name: 'Projects', exact: true }).click()
+  await expect(page).toHaveTitle('Projects | Guhaprasaanth Nandagopal')
+  await expect(page.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Explore my work|Explore my projects/)
+  expect(await (await request.get('/api/hello')).json()).toEqual({ name: 'John Doe' })
+  const preflight = await request.fetch('/api/medium-posts', { method: 'OPTIONS' })
+  expect(preflight.status()).toBe(204)
+  expect(preflight.headers()['access-control-allow-origin']).toBe('*')
+  expect((await request.get('/api/videos?playlist=one&playlist=two')).status()).toBe(400)
+})
+
+test('follows the OS theme until explicitly changed, then remembers the choice', async ({ page }) => {
+  // Next's shared layout should apply the same theme on direct loads and client navigation.
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).not.toHaveClass(/\bdark\b/)
+  await page.getByRole('button', { name: 'Use dark theme' }).click()
+  await page.getByRole('link', { name: 'Projects', exact: true }).click()
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+  await page.reload()
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+})
