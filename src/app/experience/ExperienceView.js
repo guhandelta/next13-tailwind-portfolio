@@ -1,36 +1,24 @@
-'use client'
-
-import { useRef } from 'react'
 import Image from 'next/image'
-import { motion, useScroll } from 'framer-motion'
 
-import { LiIcon, data } from '@/components'
+import data from '@/components/data'
 import Exp from '../../../public/images/work-experience.png'
 
 const Details = ( { title, company, companyWebsite, time, location, description, objective } ) => {
-  const ref = useRef( null )
 
   return (
       <li
-        ref={ ref }
         className="
         my-12 first:mt-0 last:mb-0 
         w-full sm:w-[85%] md:w-[70%] lg:w-[60%] 
         mx-auto flex flex-col items-start relative
         pl-12 sm:pl-14 md:pl-16
-        dark:hover:border-white dark:hover:border-dashed
       "
       >
-        <span className="absolute left-0 top-4 sm:top-5 sm:mr-6">
-          <LiIcon reference={ ref } />
+        <span className="absolute left-4 top-2">
+          <span aria-hidden="true" className="block h-3 w-3 rounded-full bg-primary dark:bg-primaryDark" />
         </span>
 
-        <motion.div
-          initial={ { y: 50 } }
-          whileInView={ { y: 0 } }
-          transition={ { duration: 0.5, type: 'spring' } }
-          className="w-full ml-8"
-        >
+        <div className="w-full">
           <h3 className="capitalize font-bold text-xl md:text-2xl sm:text-base text-gray-700 dark:text-teal-500 mb-1">
             { title }{ ' ' }
             <a
@@ -55,18 +43,12 @@ const Details = ( { title, company, companyWebsite, time, location, description,
               <li key={ idx }>{ desc }</li>
             ) ) }
           </ul>
-        </motion.div>
+        </div>
       </li>
   )
 }
 
 const Experience = () => {
-  const ref = useRef( null )
-  const { scrollYProgress } = useScroll( {
-    target: ref,
-    offset: [ 'start center', 'end end' ],
-  } )
-
   return (
     <main className="mt-8 mb-28 px-4 sm:px-6 md:px-8">
       <Image
@@ -79,16 +61,8 @@ const Experience = () => {
         sizes="(max-width: 640px) 90vw, (max-width: 768px) 70vw, 400px"
       />
 
-      <div ref={ ref } className="relative mx-auto w-full sm:w-[90%] md:w-[75%] max-w-4xl">
-        <motion.div
-          style={ { scaleY: scrollYProgress } }
-          className="
-            absolute left-6 sm:ml-4 ml-[0.8rem] md:left-10 top-0
-            w-[3px] md:w-[4px] h-full
-            bg-dark origin-top dark:bg-light
-          "
-        />
-        <ul className="w-full flex flex-col items-start space-y-0 text-dark relative z-10">
+      <div className="mx-auto w-full max-w-4xl">
+        <ul className="w-full border-l border-slate-300 dark:border-slate-600">
           { data.map( ( { title, company, companyWebsite, time, location, description, objective } ) => (
             <Details
               key={ `${company}-${time}` }

@@ -143,3 +143,18 @@ test('follows the OS theme until explicitly changed, then remembers the choice',
   await page.reload()
   await expect(page.locator('html')).toHaveClass(/\bdark\b/)
 })
+
+test('keeps Experience light throughout scrolling when the OS uses dark mode', async ({ page }) => {
+  // The page used to fall back to the OS background while still rendering light-mode text colors.
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'))
+  await page.goto('/experience')
+  const body = page.locator('body')
+  await expect(body).toHaveCSS('background-image', 'none')
+  await expect(body).toHaveCSS('background-color', 'rgb(245, 245, 245)')
+  const lastRole = page.getByRole('heading', { name: /WV Aquavit/ })
+  await lastRole.scrollIntoViewIfNeeded()
+  await expect(lastRole).toBeVisible()
+  await expect(lastRole).toHaveCSS('color', 'rgb(55, 65, 81)')
+  await expect(body).toHaveCSS('background-color', 'rgb(245, 245, 245)')
+})
