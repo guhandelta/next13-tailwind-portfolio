@@ -178,3 +178,28 @@ test('launches either full game from the Projects sampler', async ({ page }) => 
     await expect(link).toHaveAttribute('target', '_blank')
   }
 })
+
+test('animates the Experience timeline as work entries scroll into view', async ({ page }) => {
+  // Verify both the progress rail and the entry transition without animating the background.
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/experience')
+  const rail = page.getByTestId('experience-progress')
+  const lastEntry = page.getByRole('heading', { name: /WV Aquavit/ }).locator('..')
+  const startingHeight = (await rail.boundingBox()).height
+  await expect(lastEntry).not.toHaveCSS('transform', 'none')
+  await lastEntry.scrollIntoViewIfNeeded()
+  await expect.poll(async () => (await rail.boundingBox()).height).toBeGreaterThan(startingHeight + 100)
+  await expect(lastEntry).toHaveCSS('transform', 'none')
+})
+
+test('keeps the Experience timeline static with reduced motion', async ({ page }) => {
+  // The rail remains visible and entries need no animation to reach their final positions.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/experience')
+  const rail = page.getByTestId('experience-progress')
+  const lastEntry = page.getByRole('heading', { name: /WV Aquavit/ }).locator('..')
+  await expect(rail).toHaveCSS('transform', 'none')
+  await lastEntry.scrollIntoViewIfNeeded()
+  await expect(rail).toHaveCSS('transform', 'none')
+  await expect(lastEntry).toHaveCSS('transform', 'none')
+})
