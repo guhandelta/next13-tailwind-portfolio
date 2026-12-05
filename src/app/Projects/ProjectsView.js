@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { Layout } from '@/components'
 import projects from '@/components/projects'
+import LedgerPuzzle from "@/components/BrowserLedgerPuzzle"
 
 
 const ProjectScene = dynamic(() => import('@/components/ProjectScene'), { ssr: false })
@@ -56,6 +57,7 @@ export default function Projects() {
               ))}
             </div>
           </section>
+          <LedgerPuzzle />
         </Layout>
       </main>
     </>
