@@ -1,13 +1,13 @@
-"use client"
+'use client'
+
 import { useState, useEffect, useRef } from 'react'
-import Head from 'next/head'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useMotionValue } from 'framer-motion'
 
 import { AnimatedText, Layout } from '@/components'
 import { featuredArticles, articles } from '@/components/articles'
-import Mutler from "../../public/images/expressjs-mutler.png"
+import Mutler from "../../../public/images/expressjs-mutler.png"
 
 const FramerImage = motion(Image); 
 
@@ -122,32 +122,35 @@ const SkeletonCard = () => {
 const Articles = () => {
     
     const [posts, setPosts] = useState([]);
+    const [feedError, setFeedError] = useState(false);
     const [loading, setLoading] = useState(true);    
     
     useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    let active = true;
     async function fetchPosts() {
       try {
-        const response = await fetch('/api/medium-posts'); // Fetch from your API route
+        const response = await fetch('/api/medium-posts', { signal: controller.signal }); // Fetch from your API route
         const data = await response.json();
-        setPosts(data.posts);
+        if (!response.ok || !Array.isArray(data.posts)) throw new Error("Feed unavailable");
+        if (active) setPosts(data.posts);
       } catch (error) {
-        console.error('Error fetching posts:', error);
+        if (active) setFeedError(true);
       } finally {
-        setLoading(false);
+        clearTimeout(timeout);
+        if (active) setLoading(false);
       }
     }
 
     fetchPosts();
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
     
   }, []);
 
   if (loading) {
     return (
       <>
-        <Head>
-            <title>Guha | Articles Page</title>
-            <meta name="description" content="My own custom articles" />
-        </Head>
         <main className="w-full mb-16 flex flex-col items-center justify-center overflow-hidden text-dark/90">
             <Layout className="pt-16">
                 <AnimatedText className="mb-16 sm:mb-8 lg:text-6xl sm:text-4xl xs:text-3xl" text="Words can Change the World!" />
@@ -175,13 +178,10 @@ const Articles = () => {
 
   return (
     <>
-        <Head>
-            <title>Guha | Articles Page</title>
-            <meta name="description" content="My own custom articles" />
-        </Head>
         <main className="w-full mb-16 flex flex-col items-center justify-center overflow-hidden text-dark/90">
             <Layout className="pt-16">
                 <AnimatedText className="mb-16 sm:mb-8 lg:text-6xl sm:text-4xl xs:text-3xl" text="Words can Change the World!" />
+                {feedError && <p className='dark:text-light'>Recent posts are temporarily unavailable. <a className='underline' href='https://medium.com/@guhaprasaanth'>Read on Medium</a>.</p>}
                 <ul className="grid grid-cols-3 gap-16 lg:gap-8 md:grid-cols-2 md:gap-y-16 sm:grid-cols-1">
                     {/* {featuredArticles.map(({ key, title, time, image, link, gist }) => {
                         if(key<4){
@@ -201,17 +201,17 @@ const Articles = () => {
                         <li key={index}>
                         <article className={`border rounded-lg p-4 shadow-md ${darkColors[index % darkColors.length]}`}>
                         <Link href={post.link} target="_blank" passHref>
-                            <div className="relative h-48 w-full mb-4">
-                            {post.imageUrl && (
+                            {post.image && /^https:\/\//.test(post.image) && <div className="relative aspect-video w-full mb-4">
                                 <Image
-                                src={post.imageUrl}
+                                src={post.image}
+                                unoptimized
+                                sizes="(max-width: 640px) 100vw, 33vw"
                                 alt={post.title}
                                 fill
                                 style={{objectFit: "cover"}}
                                 className="rounded-t-lg"
                                 />
-                            )}
-                            </div>
+                            </div>}
                             <h2 className="text-xl font-bold mb-2 hover:underline">{post.title}</h2>
                         </Link>
                         {/* <p className="text-sm text-gray-600 mb-2">{post?.description}</p> */}

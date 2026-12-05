@@ -1,22 +1,22 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
 import Link from "next/link"
-import { useRouter } from "next/router"
+import { usePathname } from "next/navigation"
 import { motion } from "framer-motion"
 
-import Logo from "../components/Logo"
-import { DZoneIcon, GithubIcon, LinkedInIcon, MediumIcon, MoonIcon, SunIcon, TwitterIcon } from "../components/Icons";
-import { anurati, quantum } from "../components/Layout";
+import Logo from "./Logo"
+import { DZoneIcon, GithubIcon, LinkedInIcon, MediumIcon, MoonIcon, SunIcon, TwitterIcon } from "./Icons";
+import { anurati, quantum } from "./Layout";
 import useThemeSwitcher from "@/components/hooks/useThemeSwitcher"
 
 const CustomLink = ({ href, title, className="" }) => {
-    const router = useRouter();
+    const pathname = usePathname();
     return (
-        <Link href={href} className={`${className} relative group ${quantum.variable}`}>
+        <Link href={href} aria-current={pathname === href ? "page" : undefined} className={`${className} relative group ${quantum.variable}`}>
             {title}
             <span className={`h-[1px] inline-block bg-dark absolute left-0 
             -bottom-0.5 group-hover:w-full transition-[width] ease duration-300 dark:bg-light
-            ${router.asPath === href ? 'w-full' : 'w-0'}`}>
+            ${pathname === href ? 'w-full' : 'w-0'}`}>
                 &nbsp;
             </span>
         </Link>
@@ -49,7 +49,9 @@ const CustomAnchor = ({ href, children, helperText }) => {
   return (
     <motion.a
       href={href}
-      target={"_blank"}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={helperText}
       ref={ref}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -113,7 +115,7 @@ const SocialMediaLinks = [
   const NavLinks = [
     { href: "/", title: "Home", style:"mr-4 lg:mr-3 sm:mr-2" },
     { href: "/about", title: "About", style:"mx-4 lg:mx-3 sm:mx-2" },
-    { href: "experience", title: "Experience", style:"mx-4 lg:mx-3 sm:mx-2" },
+    { href: "/experience", title: "Experience", style:"mx-4 lg:mx-3 sm:mx-2" },
     { href: "/Projects", title: "Projects", style:"mx-4 lg:mx-3 sm:mx-2" },
     { href: "/Articles", title: "Articles", style:"ml-4 lg:ml-3 sm:ml-2" },
   ];
@@ -124,21 +126,17 @@ const Navbar = () => {
 
   return (
     <header 
-        className="w-full px-32 py-8 font-medium grid grid-cols-3 sm:grid-cols-1 items-center text-black dark:text-light xl:px-24 lg:px-16 md:px-12 sm:px-8 lg:py-6 md:py-4 sm:py-4 text-lg lg:text-base md:text-base sm:text-base"
+        className="w-full px-32 py-8 font-medium grid grid-cols-[1fr_auto_1fr] lg:grid-cols-1 gap-4 items-center text-black dark:text-light xl:px-24 lg:px-16 md:px-12 sm:px-8 lg:py-6 md:py-4 sm:py-4 text-lg lg:text-base md:text-base sm:text-base"
     >
-        <nav className="justify-self-start sm:justify-self-center sm:mb-4">
-            {NavLinks.map(({ href, title, style}) => <CustomLink key={href} href={href} title={title} className={style} />)}
+        <nav className="justify-self-start lg:justify-self-center flex flex-wrap justify-center gap-4">
+            {NavLinks.map(({ href, title }) => <CustomLink key={href} href={href} title={title} className="whitespace-nowrap" />)}
             
 
-            {/* <CustomLink href="/about" title="About" className="mx-4 lg:mx-3 sm:mx-2" />
-            <CustomLink href="experience" title="Experience" className="mx-4 lg:mx-3 sm:mx-2" />
-            <CustomLink href="/Projects" title="Projects" className="mx-4 lg:mx-3 sm:mx-2" />
-            <CustomLink href="/Articles" title="Articles" className="ml-4 lg:ml-3 sm:ml-2" /> */}
-        </nav>
+</nav>
         <div className="justify-self-center sm:mb-4">
             <Logo />
         </div>
-        <nav className="justify-self-end sm:justify-self-center flex items-center justify-center flex-wrap">
+        <nav className="justify-self-end lg:justify-self-center flex items-center justify-center flex-wrap">
             {SocialMediaLinks.map(({ icon, link, label }) => (
               <CustomAnchor href={link} helperText={label} key={link}>
                 {icon}                           
@@ -146,6 +144,7 @@ const Navbar = () => {
             ))}
             
             <button
+                aria-label={mode === "dark" ? "Use light theme" : "Use dark theme"}
                 onClick={() => setMode(mode === "light" ? "dark" : "light")}
                 className={`ml-3 flex items-center justify-center rounded-full p-1 
                 ${mode==="light" ? "bg-dark text-light" : "bg-light text-dark"}`}

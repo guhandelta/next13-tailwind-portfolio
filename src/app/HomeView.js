@@ -1,5 +1,6 @@
+'use client'
+
 import Image from 'next/image'
-import Head from "next/head"
 import Link from 'next/link'
 import { motion, useMotionValue } from 'framer-motion'
 import { useRef } from 'react'
@@ -63,10 +64,6 @@ export default function Home() {
 
   return (
     <>
-      <Head>
-        <title>Guhan Portfolio</title>
-        <meta name="description" content="Portfolio Website developed using NextJS 13 & TailwindCSS" />
-      </Head>
       <main className="flex items-center text-dark w-full min-h-screen">
         <Layout>
           <div className="flex sm:flex-col items-center justify-between w-full">

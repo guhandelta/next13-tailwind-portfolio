@@ -1,16 +1,16 @@
 'use client'
+
 import { useRef } from 'react'
 import Image from 'next/image'
 import { motion, useScroll } from 'framer-motion'
 
 import { LiIcon, data } from '@/components'
-import Exp from '../../public/images/work-experience.png'
+import Exp from '../../../public/images/work-experience.png'
 
-const Details = ( { title, company, companyurl, time, location, description, objective } ) => {
+const Details = ( { title, company, companyWebsite, time, location, description, objective } ) => {
   const ref = useRef( null )
 
   return (
-    <>
       <li
         ref={ ref }
         className="
@@ -34,7 +34,7 @@ const Details = ( { title, company, companyurl, time, location, description, obj
           <h3 className="capitalize font-bold text-xl md:text-2xl sm:text-base text-gray-700 dark:text-teal-500 mb-1">
             { title }{ ' ' }
             <a
-              href={ companyurl }
+              href={ companyWebsite }
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary capitalize"
@@ -57,8 +57,6 @@ const Details = ( { title, company, companyurl, time, location, description, obj
           </ul>
         </motion.div>
       </li>
-      <br />
-    </>
   )
 }
 
@@ -70,7 +68,7 @@ const Experience = () => {
   } )
 
   return (
-    <div className="mt-8 mb-28 px-4 sm:px-6 md:px-8">
+    <main className="mt-8 mb-28 px-4 sm:px-6 md:px-8">
       <Image
         className="mx-auto mb-8 block w-[90%] max-w-xs sm:max-w-sm md:max-w-md"
         src={ Exp }
@@ -91,12 +89,12 @@ const Experience = () => {
           "
         />
         <ul className="w-full flex flex-col items-start space-y-0 text-dark relative z-10">
-          { data.map( ( { title, company, companyurl, time, location, description, objective } ) => (
+          { data.map( ( { title, company, companyWebsite, time, location, description, objective } ) => (
             <Details
-              key={ title }
+              key={ `${company}-${time}` }
               title={ title }
               company={ company }
-              companyurl={ companyurl }
+              companyWebsite={ companyWebsite }
               time={ time }
               location={ location }
               objective={ objective }
@@ -105,7 +103,7 @@ const Experience = () => {
           ) ) }
         </ul>
       </div>
-    </div>
+    </main>
   )
 }
 

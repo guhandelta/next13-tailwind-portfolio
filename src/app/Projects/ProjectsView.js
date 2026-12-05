@@ -1,5 +1,6 @@
+'use client'
+
 import React from 'react'
-import Head from 'next/head'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
@@ -117,10 +118,6 @@ const Project = ( { type, title, image, link, github } ) => {
 const Projects = () => {
     return (
         <>
-            <Head>
-                <title>Guhaprasaanth | Projects Page</title>
-                <meta name="description" content="Guhaprasaanth Nandagopal Projects" />
-            </Head>
             <main className='w-full h-auto flex flex-col items-center justify-center'>
                 <Layout>
                     <AnimatedText className='mb-16 scale-90' text="Imagination Enlightens Knowledge!" />

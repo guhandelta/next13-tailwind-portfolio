@@ -1,4 +1,5 @@
-import Head from 'next/head'
+'use client'
+
 import Image from 'next/image'
 import { useInView, useMotionValue, useSpring, motion } from 'framer-motion'
 /* 
@@ -12,8 +13,8 @@ import { useInView, useMotionValue, useSpring, motion } from 'framer-motion'
 */
 
 import { AnimatedText, Layout, Skills } from '@/components'
-import DP from '../../public/images/profile/guha.png'
-import Education from './Education'
+import DP from '../../../public/images/profile/guha.png'
+import Education from '../Education/EducationView'
 import { useEffect, useRef } from 'react'
 
 const AboutData = [
@@ -134,10 +135,6 @@ const AnimatedNumbers = ( { value } ) => {
 const About = () => {
     return (
         <>
-            <Head>
-                <title>Guhaprasaanth | About Page</title>
-                <meta name="description" content="Guhaprasaanth Nandagopal Web Developer, UI Developer" />
-            </Head>
             <main className="flex w-full flex-col items-center justify-center">
                 <Layout className="pt-16">
                     <AnimatedText text="Passion fuels purpose" className="mb-16 text-[6rem] md:text-[3rem] sm:text-[2rem]" />
