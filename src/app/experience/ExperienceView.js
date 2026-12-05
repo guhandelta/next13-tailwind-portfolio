@@ -1,10 +1,13 @@
+'use client'
+
+import { useRef } from 'react'
+import { motion, useReducedMotion, useScroll } from 'framer-motion'
 import Image from 'next/image'
 
 import data from '@/components/data'
 import Exp from '../../../public/images/work-experience.png'
 
-const Details = ( { title, company, companyWebsite, time, location, description, objective } ) => {
-
+const Details = ( { title, company, companyWebsite, time, location, description, objective, reducedMotion } ) => {
   return (
       <li
         className="
@@ -18,7 +21,14 @@ const Details = ( { title, company, companyWebsite, time, location, description,
           <span aria-hidden="true" className="block h-3 w-3 rounded-full bg-primary dark:bg-primaryDark" />
         </span>
 
-        <div className="w-full">
+        {/* Entries slide into place with their text at full contrast throughout. */}
+        <motion.div
+          className="w-full"
+          initial={reducedMotion ? false : { y: 36 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, ease: 'easeOut' }}
+        >
           <h3 className="capitalize font-bold text-xl md:text-2xl sm:text-base text-gray-700 dark:text-teal-500 mb-1">
             { title }{ ' ' }
             <a
@@ -43,12 +53,19 @@ const Details = ( { title, company, companyWebsite, time, location, description,
               <li key={ idx }>{ desc }</li>
             ) ) }
           </ul>
-        </div>
+        </motion.div>
       </li>
   )
 }
 
 const Experience = () => {
+  const timeline = useRef(null)
+  const reducedMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: timeline,
+    offset: ['start center', 'end end'],
+  })
+
   return (
     <main className="mt-8 mb-28 px-4 sm:px-6 md:px-8">
       <Image
@@ -61,7 +78,14 @@ const Experience = () => {
         sizes="(max-width: 640px) 90vw, (max-width: 768px) 70vw, 400px"
       />
 
-      <div className="mx-auto w-full max-w-4xl">
+      <div ref={timeline} className="relative mx-auto w-full max-w-4xl">
+        {/* Animate just the narrow timeline rail so scrolling cannot tint the page. */}
+        <motion.div
+          aria-hidden="true"
+          data-testid="experience-progress"
+          className="pointer-events-none absolute inset-y-0 left-0 w-px origin-top bg-primary dark:bg-primaryDark"
+          style={{ scaleY: reducedMotion ? 1 : scrollYProgress }}
+        />
         <ul className="w-full border-l border-slate-300 dark:border-slate-600">
           { data.map( ( { title, company, companyWebsite, time, location, description, objective } ) => (
             <Details
@@ -73,6 +97,7 @@ const Experience = () => {
               location={ location }
               objective={ objective }
               description={ description }
+              reducedMotion={ reducedMotion }
             />
           ) ) }
         </ul>
