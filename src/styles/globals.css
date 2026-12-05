@@ -63,3 +63,14 @@ body {
   .project-scene:has(canvas) { height: 10rem; }
 }
 .project-scene:not(:has(canvas)) { display: none; }
+.playlist-dialog { width: min(94vw, 64rem); max-height: 85dvh; }
+.playlist-dialog::backdrop { background: rgb(12 19 34 / 72%); }
+@media (prefers-reduced-motion: no-preference) {
+  .playlist-fan > :nth-child(-n+6) { animation: playlist-unfold .28s ease-out both; }
+  .playlist-fan > :nth-child(3n + 2) { animation-delay: .045s; }
+  .playlist-fan > :nth-child(3n) { animation-delay: .09s; }
+  @keyframes playlist-unfold {
+    from { opacity: 0; transform: translateY(12px) scale(.97); }
+    to { opacity: 1; transform: none; }
+  }
+}

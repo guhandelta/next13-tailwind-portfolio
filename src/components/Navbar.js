@@ -117,6 +117,7 @@ const SocialMediaLinks = [
     { href: "/about", title: "About", style:"mx-4 lg:mx-3 sm:mx-2" },
     { href: "/experience", title: "Experience", style:"mx-4 lg:mx-3 sm:mx-2" },
     { href: "/Projects", title: "Projects", style:"mx-4 lg:mx-3 sm:mx-2" },
+    { href: "/videos", title: "Videos" },
     { href: "/Articles", title: "Articles", style:"ml-4 lg:ml-3 sm:ml-2" },
   ];
 
