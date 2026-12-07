@@ -1,5 +1,18 @@
 const data = [
     {
+        title: "Sr Software Developer",
+        company: "JP Morgan Chase",
+        companyWebsite: "https://www.jpmorganchase.com/",
+        objective: "Develop the UI for the Customer Teller Express application using ReactJS, TypeScript, and MDS Web UI.",
+        location: "Westerville, OH",
+        description: [
+            "  • Built CTLX UI with React, TypeScript, and MDS Web UI, delivering a performant & intuitive experience.",
+            "  • Optimized server-state management with TanStack Query, improving data sync and reducing redundant API traffic.",
+            "  • Strengthened release quality through automated testing with React Testing Library, enabling reliable deployments."
+        ],
+        time: "10/2025 – Present"
+    },
+    {
         title: "ReactJS Developer",
         company: "Essent Guaranty",
         companyWebsite: "https://essent.us/",
@@ -11,7 +24,7 @@ const data = [
             "  • Optimized state updates and rendering performance through normalized state and memoized selectors.",
             "  • Authored unit tests with React Testing Library, facilitating reliable CI/CD deployments on Azure."
         ],
-        time: "12/2023 – Present"
+        time: "12/2023 – 09/2025"
     },
     {
         title: "ReactJS Developer",
