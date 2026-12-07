@@ -31,35 +31,38 @@ function VideoCard({ video, featured }) {
   )
 }
 
-function PlaylistDialog({ playlist, close }) {
+function PlaylistDialog({ playlist, initialItems, close }) {
   const dialog = useRef(null)
-  const [result, setResult] = useState(null)
+  const [result, setResult] = useState(() => (initialItems ? { items: initialItems } : null))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const request = useRef(null)
 
-  async function fetchPage(page) {
+  async function fetchPage(page, { background = false } = {}) {
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
-    setBusy(true)
+    if (!background) setBusy(true)
     setError('')
     try {
       const data = await loadVideos({ playlist: playlist.id, page }, controller.signal)
       if (!controller.signal.aborted) {
-        setResult((previous) => ({ ...data, items: page ? [...previous.items, ...data.items] : data.items }))
+        setResult((previous) => {
+          const next = { ...data, items: page ? [...previous.items, ...data.items] : data.items }
+          return JSON.stringify(previous) === JSON.stringify(next) ? previous : next
+        })
       }
     } catch (error) {
       if (!controller.signal.aborted) setError(error.message)
     } finally {
-      if (!controller.signal.aborted) setBusy(false)
+      if (!controller.signal.aborted && !background) setBusy(false)
     }
   }
 
   useEffect(() => {
     const modal = dialog.current
     if (!modal.open) modal.showModal()
-    const start = setTimeout(fetchPage, 0)
+    const start = setTimeout(() => fetchPage(undefined, { background: Boolean(initialItems) }), 0)
     return () => { clearTimeout(start); request.current?.abort() }
     // The dialog is remounted for each playlist.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,34 +85,39 @@ function PlaylistDialog({ playlist, close }) {
   )
 }
 
-export default function Videos() {
-  const [result, setResult] = useState(null)
+export default function Videos({ initialData = null, initialPlaylists = {} }) {
+  const [result, setResult] = useState(initialData)
   const [selected, setSelected] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const request = useRef(null)
 
-  async function fetchPage(page) {
+  async function fetchPage(page, { background = false } = {}) {
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
-    setBusy(true)
+    if (!background) setBusy(true)
     setError('')
     try {
       const data = await loadVideos({ page }, controller.signal)
       if (!controller.signal.aborted) {
-        setResult((previous) => page ? { ...previous, items: [...previous.items, ...data.items], nextPageToken: data.nextPageToken } : data)
+        setResult((previous) => {
+          const next = page ? { ...previous, items: [...previous.items, ...data.items], nextPageToken: data.nextPageToken } : data
+          return JSON.stringify(previous) === JSON.stringify(next) ? previous : next
+        })
       }
     } catch (error) {
       if (!controller.signal.aborted) setError(error.message)
     } finally {
-      if (!controller.signal.aborted) setBusy(false)
+      if (!controller.signal.aborted && !background) setBusy(false)
     }
   }
 
   useEffect(() => {
-    const start = setTimeout(fetchPage, 0)
+    const start = setTimeout(() => fetchPage(undefined, { background: Boolean(initialData) }), 0)
     return () => { clearTimeout(start); request.current?.abort() }
+    // Run once on mount to silently refresh the static snapshot in the background.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const [featured, ...remaining] = result?.items || []
@@ -125,7 +133,7 @@ export default function Videos() {
         {result && !featured && !result.nextPageToken && <p>No videos are available here yet.</p>}
         {result?.playlists?.length > 0 && <section className="mt-10"><h2 className="mb-4 text-2xl font-bold">Playlists</h2><ul className="flex flex-wrap gap-3">{result.playlists.map((playlist) => <li key={playlist.id}><button className={button} aria-haspopup="dialog" onClick={() => setSelected(playlist)}>{playlist.title}</button></li>)}</ul></section>}
         {result?.channelUrl && <a className="mt-8 inline-block underline" href={result.channelUrl} target="_blank" rel="noopener noreferrer">Visit the YouTube channel ↗</a>}
-        {selected && <PlaylistDialog key={selected.id} playlist={selected} close={() => setSelected(null)} />}
+        {selected && <PlaylistDialog key={selected.id} playlist={selected} initialItems={initialPlaylists[selected.id]} close={() => setSelected(null)} />}
       </Layout>
     </main>
   )

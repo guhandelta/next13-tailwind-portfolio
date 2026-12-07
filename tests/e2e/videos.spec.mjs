@@ -72,3 +72,23 @@ test('shows real channel uploads and a public playlist without an API key', asyn
   await expect(page.getByRole('dialog').getByRole('link', { name: /Episode 1 The Territory Shift/ }))
     .toHaveAttribute('href', 'https://www.youtube.com/watch?v=nJjm7Z00d2I')
 })
+
+test('renders static videos immediately and refreshes in the background without reloading', async ({ page }) => {
+  // Hold the background request so we can verify the static snapshot is already visible.
+  let releaseFetch
+  const pending = new Promise((resolve) => { releaseFetch = resolve })
+  await page.route('**/api/videos?**', async (route) => {
+    await pending
+    await route.fulfill({ json: {
+      items: [{ id: 'fresh-1', title: 'Brand New Upload' }, { id: 'nJjm7Z00d2I', title: 'Episode 1 The Territory Shift' }],
+      playlists: [{ id: 'PLZaWk3ykCJZo', title: 'Languages through the other lens' }],
+    } })
+  })
+
+  await page.goto('/videos')
+  await expect(page.getByRole('heading', { name: 'Episode 1 The Territory Shift' })).toBeVisible()
+  await expect(page.getByText('Loading videos…')).toHaveCount(0)
+
+  releaseFetch()
+  await expect(page.getByRole('heading', { name: 'Brand New Upload' })).toBeVisible()
+})
