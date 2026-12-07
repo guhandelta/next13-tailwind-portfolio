@@ -157,7 +157,7 @@ const About = () => {
 
                         {/* About Me section second */ }
                         <div className="w-full flex gap-4 my-16 items-start justify-start text-dark/75 dark:text-light">
-                            <div class="w-1/3 sm:hidden"></div>
+                            <div className="w-1/3 sm:hidden"></div>
                             <div className="w-1/3 sm:w-full sm:mx-[15%]">
                                 <motion.h2
                                     className="mb-4 md:text-2xl text-5xl font-bold uppercase text-center"
@@ -177,7 +177,7 @@ const About = () => {
                                     Whether I am working on a website, mobile app, or other digital product, I bring my commitment to design excellence and user-centered thinking to every project I work on. I look forward to the opportunity to bring my skills and passion to your next project.
                                 </motion.p>
                             </div>
-                            <div class="w-1/3 sm:hidden"></div>
+                            <div className="w-1/3 sm:hidden"></div>
                         </div>
 
                         {/* Animated Numbers section, hidden on small screens */ }

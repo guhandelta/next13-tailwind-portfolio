@@ -26,7 +26,7 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: initialTheme }} />
       </head>
-      <body className="font-sans bg-light w-full min-h-screen dark:bg-dark">
+      <body className="font-sans bg-light w-full min-h-screen dark:bg-dark" suppressHydrationWarning>
         <MotionPreferences>
           <Navbar />
           {children}
