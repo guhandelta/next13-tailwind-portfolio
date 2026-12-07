@@ -4,30 +4,30 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll } from 'framer-motion'
 import Image from 'next/image'
 
-import data from '@/components/data'
+import { LiIcon, data } from '@/components'
 import Exp from '../../../public/images/work-experience.png'
 
-const Details = ( { title, company, companyWebsite, time, location, description, objective, reducedMotion } ) => {
+const Details = ( { title, company, companyWebsite, time, location, description, objective, reducedMotion, isFirst } ) => {
+  const itemRef = useRef(null)
+
   return (
       <li
+        ref={ itemRef }
         className="
-        my-12 first:mt-0 last:mb-0 
-        w-full sm:w-[85%] md:w-[70%] lg:w-[60%] 
-        mx-auto flex flex-col items-start relative
-        pl-12 sm:pl-14 md:pl-16
+        my-12 first:mt-0 last:mb-0
+        w-full flex flex-col items-start relative
+        pl-20 sm:pl-24
       "
       >
-        <span className="absolute left-4 top-2">
-          <span aria-hidden="true" className="block h-3 w-3 rounded-full bg-primary dark:bg-primaryDark" />
-        </span>
+        <LiIcon reference={ itemRef } reducedMotion={ reducedMotion } />
 
-        {/* Entries slide into place with their text at full contrast throughout. */}
+        {/* First entry is visible right away; subsequent entries fade and expand in on scroll. */}
         <motion.div
           className="w-full"
-          initial={reducedMotion ? false : { y: 36 }}
-          whileInView={{ y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
+          initial={reducedMotion || isFirst ? false : { opacity: 0, y: 48, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
         >
           <h3 className="capitalize font-bold text-xl md:text-2xl sm:text-base text-gray-700 dark:text-teal-500 mb-1">
             { title }{ ' ' }
@@ -78,16 +78,20 @@ const Experience = () => {
         sizes="(max-width: 640px) 90vw, (max-width: 768px) 70vw, 400px"
       />
 
-      <div ref={timeline} className="relative mx-auto w-full max-w-4xl">
-        {/* Animate just the narrow timeline rail so scrolling cannot tint the page. */}
+      <div ref={timeline} className="relative mx-auto w-full max-w-3xl">
+        {/* Static track and scroll-driven progress rail aligned with LiIcon's circle center (x = 37.5px). */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-[36px] w-[3px] bg-slate-300 dark:bg-slate-600"
+        />
         <motion.div
           aria-hidden="true"
           data-testid="experience-progress"
-          className="pointer-events-none absolute inset-y-0 left-0 w-px origin-top bg-primary dark:bg-primaryDark"
+          className="pointer-events-none absolute inset-y-0 left-[36px] w-[3px] origin-top bg-dark dark:bg-light"
           style={{ scaleY: reducedMotion ? 1 : scrollYProgress }}
         />
-        <ul className="w-full border-l border-slate-300 dark:border-slate-600">
-          { data.map( ( { title, company, companyWebsite, time, location, description, objective } ) => (
+        <ul className="relative z-10 w-full flex flex-col items-start">
+          { data.map( ( { title, company, companyWebsite, time, location, description, objective }, index ) => (
             <Details
               key={ `${company}-${time}` }
               title={ title }
@@ -98,6 +102,7 @@ const Experience = () => {
               objective={ objective }
               description={ description }
               reducedMotion={ reducedMotion }
+              isFirst={ index === 0 }
             />
           ) ) }
         </ul>
