@@ -1,5 +1,6 @@
 'use client'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
+import { flushSync } from 'react-dom'
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion } from "framer-motion"
@@ -125,6 +126,52 @@ const Navbar = () => {
 
     const [ mode, setMode ] = useThemeSwitcher();
 
+    const handleThemeToggle = (event) => {
+      const nextMode = mode === "light" ? "dark" : "light";
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (!document.startViewTransition || reducedMotion) {
+        setMode(nextMode);
+        return;
+      }
+
+      const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+      const x = left + width / 2;
+      const y = top + height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      document.documentElement.classList.add("theme-transition");
+      const transition = document.startViewTransition(() => {
+        document.documentElement.classList.toggle("dark", nextMode === "dark");
+        flushSync(() => setMode(nextMode));
+      });
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 500,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {});
+
+      transition.finished.finally(() => {
+        document.documentElement.classList.remove("theme-transition");
+      });
+    };
+
   return (
     <header 
         className="w-full px-32 py-8 font-medium grid grid-cols-[1fr_auto_1fr] lg:grid-cols-1 gap-4 items-center text-black dark:text-light xl:px-24 lg:px-16 md:px-12 sm:px-8 lg:py-6 md:py-4 sm:py-4 text-lg lg:text-base md:text-base sm:text-base"
@@ -146,7 +193,7 @@ const Navbar = () => {
             
             <button
                 aria-label={mode === "dark" ? "Use light theme" : "Use dark theme"}
-                onClick={() => setMode(mode === "light" ? "dark" : "light")}
+                onClick={handleThemeToggle}
                 className={`ml-3 flex items-center justify-center rounded-full p-1 
                 ${mode==="light" ? "bg-dark text-light" : "bg-light text-dark"}`}
             >

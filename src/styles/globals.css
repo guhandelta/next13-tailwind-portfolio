@@ -3,7 +3,22 @@
 @tailwind utilities;
 
 /* Use the site's active theme for the whole canvas, including overscroll. */
-body { @apply bg-light text-dark dark:bg-dark dark:text-light; }
+body {
+  @apply bg-light text-dark dark:bg-dark dark:text-light select-none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
 
 .project-hero {
   display: grid;
@@ -51,5 +66,20 @@ body { @apply bg-light text-dark dark:bg-dark dark:text-light; }
   @keyframes playlist-unfold {
     from { opacity: 0; transform: translateY(12px) scale(.97); }
     to { opacity: 1; transform: none; }
+  }
+}
+
+.theme-transition::view-transition-old(root),
+.theme-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-transition::view-transition-old(root) { z-index: 1; }
+.theme-transition::view-transition-new(root) { z-index: 9999; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
