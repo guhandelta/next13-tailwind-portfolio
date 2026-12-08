@@ -1,3 +1,4 @@
+import snapshot from '@/data/medium-posts.json'
 import ArticlesView from './ArticlesView'
 
 export const metadata = {
@@ -6,5 +7,5 @@ export const metadata = {
 }
 
 export default function Page() {
-  return <ArticlesView />
+  return <ArticlesView initialPosts={snapshot.posts} />
 }

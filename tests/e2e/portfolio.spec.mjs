@@ -203,3 +203,38 @@ test('keeps the Experience timeline static with reduced motion', async ({ page }
   await expect(rail).toHaveCSS('transform', 'none')
   await expect(lastEntry).toHaveCSS('transform', 'none')
 })
+
+test('renders Articles statically with images, dark-mode contrast, and background refresh', async ({ page }) => {
+  let releaseFetch
+  const pending = new Promise((resolve) => { releaseFetch = resolve })
+  await page.route('**/api/medium-posts', async (route) => {
+    await pending
+    await route.fulfill({
+      json: {
+        posts: [
+          {
+            title: 'Fresh Background Post',
+            link: 'https://medium.com/@guhaprasaanth/fresh-background-post',
+            pubDate: 'Mon, 07 Dec 2026 12:00:00 GMT',
+            image: 'https://cdn-images-1.medium.com/max/1024/1*702Mmi2nJSsfbHaJoi4VRA.png',
+            description: 'Fresh post description.',
+          },
+        ],
+      },
+    })
+  })
+
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/Articles')
+
+  // Static snapshot renders immediately with images and readable 4th-card color in dark mode.
+  const firstHeading = page.getByRole('heading', { name: "The User Isn't Confused. Maybe the Interface Is." })
+  const fourthHeading = page.getByRole('heading', { name: /The User Isn’t Lying/ })
+  await expect(firstHeading).toBeVisible()
+  await expect(fourthHeading).toBeVisible()
+  await expect(fourthHeading).not.toHaveCSS('color', 'rgba(27, 27, 27, 0.9)')
+  await expect(page.locator('article img')).toHaveCount(10)
+
+  releaseFetch()
+  await expect(page.getByRole('heading', { name: 'Fresh Background Post' })).toBeVisible()
+})

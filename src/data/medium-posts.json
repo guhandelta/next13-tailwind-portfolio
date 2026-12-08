@@ -1,0 +1,74 @@
+{
+  "posts": [
+    {
+      "title": "The User Isn't Confused. Maybe the Interface Is.",
+      "link": "https://medium.com/@guhaprasaanth/the-user-isnt-confused-maybe-the-interface-is-d1a53e807c9f?source=rss-d2a40fffb934------2",
+      "pubDate": "Sat, 19 Sep 2026 02:34:34 GMT",
+      "image": "https://cdn-images-1.medium.com/max/1672/1*qbZ24FHvfgZ99GJfHuGqqA.png",
+      "description": "No description available."
+    },
+    {
+      "title": "Different Minds Don’t Break Teams. They Reveal Blind Spots.",
+      "link": "https://medium.com/@guhaprasaanth/ux-research-and-design-through-the-eyes-of-the-good-doctor-part-2-designing-for-different-minds-b9d5e37ac703?source=rss-d2a40fffb934------2",
+      "pubDate": "Mon, 07 Sep 2026 15:24:26 GMT",
+      "image": "https://cdn-images-1.medium.com/max/1672/1*aOMmS414L1L2vnZ-11QkFQ.png",
+      "description": "No description available."
+    },
+    {
+      "title": "The Design Isn’t Broken. Your Diagnosis Is.",
+      "link": "https://medium.com/@guhaprasaanth/ux-research-and-design-through-the-eyes-of-the-good-doctor-the-structural-blueprint-and-the-5d6c8e66b581?source=rss-d2a40fffb934------2",
+      "pubDate": "Fri, 04 Sep 2026 13:14:38 GMT",
+      "image": "https://cdn-images-1.medium.com/max/1672/1*PLu8Ckk-QzEwhVZLkAng8w.png",
+      "description": "No description available."
+    },
+    {
+      "title": "The User Isn’t Lying. You’re Just Asking the Wrong Questions.",
+      "link": "https://medium.com/@guhaprasaanth/ux-research-and-design-through-the-eyes-of-the-mentalist-9c64a0efeae4?source=rss-d2a40fffb934------2",
+      "pubDate": "Sun, 23 Aug 2026 14:06:08 GMT",
+      "image": "https://cdn-images-1.medium.com/max/1935/1*bIxiUeJ2-WF3gYRYsOdPAQ.png",
+      "description": "No description available."
+    },
+    {
+      "title": "You Can Download an AI’s Brain?",
+      "link": "https://javascript.plainenglish.io/you-can-download-an-ais-brain-dac7f6d24de2?source=rss-d2a40fffb934------2",
+      "pubDate": "Fri, 21 Aug 2026 15:44:16 GMT",
+      "image": "https://cdn-images-1.medium.com/max/1024/1*702Mmi2nJSsfbHaJoi4VRA.png",
+      "description": "Suppose I tell someone who has never worked with artificial intelligence:"
+    },
+    {
+      "title": "Mock It Till You Make It: Building Auth UIs with TanStack Query and Service Workers while the API…",
+      "link": "https://javascript.plainenglish.io/mock-it-till-you-make-it-building-auth-uis-with-tanstack-query-and-service-workers-9997904cb8c6?source=rss-d2a40fffb934------2",
+      "pubDate": "Thu, 19 Feb 2026 02:56:41 GMT",
+      "image": "https://cdn-images-1.medium.com/max/752/1*ILgCAM1UCOdCdSnC8ISi-w.gif",
+      "description": "No description available."
+    },
+    {
+      "title": "Exploring the three faces of React Router",
+      "link": "https://blog.stackademic.com/exploring-the-three-faces-of-react-router-e4ce7f063102?source=rss-d2a40fffb934------2",
+      "pubDate": "Tue, 30 Dec 2025 02:28:01 GMT",
+      "image": "https://cdn-images-1.medium.com/max/2600/1*pfMH_SciY3Fb55oHGz18jw.jpeg",
+      "description": "No description available."
+    },
+    {
+      "title": "Weaving the Web: How Three Simple Threads Became the Fabric of UI Frameworks.",
+      "link": "https://javascript.plainenglish.io/weaving-the-web-how-three-simple-threads-became-the-fabric-of-ui-frameworks-99857f66b5f4?source=rss-d2a40fffb934------2",
+      "pubDate": "Mon, 15 Dec 2025 05:26:07 GMT",
+      "image": "https://cdn-images-1.medium.com/max/1908/1*FSnRY5XmbGxhfVJ6QPDbqQ.jpeg",
+      "description": "No description available."
+    },
+    {
+      "title": "JS Map on LeetCode: When to Use Which strategy(with Code, Gotchas, and Interview Takeaways)",
+      "link": "https://javascript.plainenglish.io/js-map-on-leetcode-when-to-use-which-strategy-with-code-gotchas-and-interview-takeaways-36b3f3634140?source=rss-d2a40fffb934------2",
+      "pubDate": "Thu, 04 Sep 2025 04:27:34 GMT",
+      "image": "https://cdn-images-1.medium.com/max/2600/1*Bh2rgn5KfK2UfhkWvOt2kw.jpeg",
+      "description": "No description available."
+    },
+    {
+      "title": "Building a VS Code–Like Online IDE with Next.js 15, TypeScript, Tailwind CSS, and Goose AI",
+      "link": "https://medium.com/@guhaprasaanth/building-a-vs-code-like-online-ide-with-next-js-15-typescript-tailwind-css-and-goose-ai-7fda6c91ed4f?source=rss-d2a40fffb934------2",
+      "pubDate": "Sun, 16 Mar 2025 20:41:48 GMT",
+      "image": "https://cdn-images-1.medium.com/max/1456/1*SfubI4w-yyUKKWjjWAZ-jg.png",
+      "description": "No description available."
+    }
+  ]
+}

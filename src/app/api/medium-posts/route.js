@@ -26,17 +26,24 @@ export async function GET() {
     }
 
     const posts = items.map((item) => {
-      const content = item['content:encoded']?.[0] || ''
+      const html = item['content:encoded']?.[0] || item.description?.[0] || ''
+      const images = [...html.matchAll(/<img[^>]+src=["']([^"']+)["']/g)].map((match) => match[1])
+      const image = images.find((src) => /^https:\/\//.test(src) && !src.includes('medium.com/_/stat')) || null
       return {
         title: item.title?.[0] || 'No Title',
         link: item.link?.[0] || '#',
         pubDate: item.pubDate?.[0] || new Date().toISOString(),
-        image: content.match(/<img[^>]+src="([^">]+)".*?>/)?.[1] || null,
-        description: content.match(/<p>([^<]+)<\/p>/)?.[1] || 'No description available.',
+        image,
+        description: html.match(/<p>([^<]+)<\/p>/)?.[1] || 'No description available.',
       }
     })
 
-    return Response.json({ posts }, { headers })
+    return Response.json({ posts }, {
+      headers: {
+        ...headers,
+        'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800',
+      },
+    })
   } catch (error) {
     console.error('Medium feed request failed:', error)
     return Response.json({ error: 'Internal Server Error' }, { status: 500, headers })

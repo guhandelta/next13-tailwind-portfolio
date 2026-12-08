@@ -15,8 +15,20 @@ const darkColors = [
   'dark:text-orange-400',
   'dark:text-teal-400',
   'dark:text-sky-500',
-  'dark:text-gold-500',
+  'dark:text-amber-400',
 ];
+
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+});
+
+function formatPubDate(pubDate) {
+  const parsed = new Date(pubDate);
+  return Number.isNaN(parsed.getTime()) ? '' : dateFormatter.format(parsed);
+}
 
 /* The Image was isolated away from the <Article /> as the <MovingImage /> would have multiple states, and isolating it would prevent multiple re-renders*/
 const AnimatedImage = ({ title, image, link, titleColor }) => {
@@ -119,22 +131,25 @@ const SkeletonCard = () => {
   );
 };
 
-const Articles = () => {
-    
-    const [posts, setPosts] = useState([]);
+const Articles = ({ initialPosts = [] }) => {
+    const hasInitialPosts = initialPosts.length > 0;
+    const [posts, setPosts] = useState(initialPosts);
     const [feedError, setFeedError] = useState(false);
-    const [loading, setLoading] = useState(true);    
-    
+    const [loading, setLoading] = useState(!hasInitialPosts);
+
     useEffect(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     let active = true;
     async function fetchPosts() {
       try {
-        const response = await fetch('/api/medium-posts', { signal: controller.signal }); // Fetch from your API route
+        const response = await fetch('/api/medium-posts', { signal: controller.signal }); // Silently refresh from API route
         const data = await response.json();
         if (!response.ok || !Array.isArray(data.posts)) throw new Error("Feed unavailable");
-        if (active) setPosts(data.posts);
+        if (active) {
+          setFeedError(false);
+          setPosts((previous) => (JSON.stringify(previous) === JSON.stringify(data.posts) ? previous : data.posts));
+        }
       } catch (error) {
         if (active) setFeedError(true);
       } finally {
@@ -145,7 +160,7 @@ const Articles = () => {
 
     fetchPosts();
     return () => { active = false; clearTimeout(timeout); controller.abort(); };
-    
+
   }, []);
 
   if (loading) {
@@ -178,10 +193,10 @@ const Articles = () => {
 
   return (
     <>
-        <main className="w-full mb-16 flex flex-col items-center justify-center overflow-hidden text-dark/90">
+        <main className="w-full mb-16 flex flex-col items-center justify-center overflow-hidden text-dark/90 dark:text-light">
             <Layout className="pt-16">
                 <AnimatedText className="mb-16 sm:mb-8 lg:text-6xl sm:text-4xl xs:text-3xl" text="Words can Change the World!" />
-                {feedError && <p className='dark:text-light'>Recent posts are temporarily unavailable. <a className='underline' href='https://medium.com/@guhaprasaanth'>Read on Medium</a>.</p>}
+                {feedError && <p className='mb-6 text-sm text-dark/80 dark:text-light'>Recent posts are temporarily unavailable. <a className='underline' href='https://medium.com/@guhaprasaanth'>Read on Medium</a>.</p>}
                 <ul className="grid grid-cols-3 gap-16 lg:gap-8 md:grid-cols-2 md:gap-y-16 sm:grid-cols-1">
                     {/* {featuredArticles.map(({ key, title, time, image, link, gist }) => {
                         if(key<4){
@@ -198,8 +213,8 @@ const Articles = () => {
                         }
                     })} */}
                     {posts && posts.map((post, index) => (
-                        <li key={index}>
-                        <article className={`border rounded-lg p-4 shadow-md ${darkColors[index % darkColors.length]}`}>
+                        <li key={post.link || index}>
+                        <article className={`border border-gray-200 dark:border-gray-700 rounded-lg p-4 shadow-md text-dark/90 ${darkColors[index % darkColors.length]}`}>
                         <Link href={post.link} target="_blank" passHref>
                             {post.image && /^https:\/\//.test(post.image) && <div className="relative aspect-video w-full mb-4">
                                 <Image
@@ -215,7 +230,7 @@ const Articles = () => {
                             <h2 className="text-xl font-bold mb-2 hover:underline">{post.title}</h2>
                         </Link>
                         {/* <p className="text-sm text-gray-600 mb-2">{post?.description}</p> */}
-                        <span className="text-xs text-gray-500">{new Date(post.pubDate).toLocaleDateString()}</span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">{formatPubDate(post.pubDate)}</span>
                         </article>
                         </li>
                     ))}

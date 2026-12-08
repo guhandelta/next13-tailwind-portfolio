@@ -1,5 +1,4 @@
 'use client'
-
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll } from 'framer-motion'
 import Image from 'next/image'
