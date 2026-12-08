@@ -1,3 +1,5 @@
+// App Router Route Handler replaces Pages Router `src/pages/api/medium-posts.js`
+// and drops the Express `cors` middleware in favor of Web Standard Request/Response headers.
 import { parseStringPromise } from 'xml2js'
 
 const headers = {

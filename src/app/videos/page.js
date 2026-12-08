@@ -1,3 +1,5 @@
+// App Router Server Component: exports static metadata and prerenders the YouTube catalog snapshot
+// so `/videos` renders immediately while VideosView refreshes live uploads in the background.
 import snapshot from '@/data/youtube-channel.json'
 import { publicChannelUrl } from '@/lib/youtube-public.mjs'
 import VideosView from './VideosView'

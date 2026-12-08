@@ -2,6 +2,7 @@
 import { useState, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import Link from "next/link"
+// App Router uses `usePathname` from `next/navigation` instead of Pages Router's `next/router`.
 import { usePathname } from "next/navigation"
 import { motion } from "framer-motion"
 
@@ -130,25 +131,36 @@ const Navbar = () => {
       const nextMode = mode === "light" ? "dark" : "light";
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+      // Progressive enhancement: fall back to an instant theme switch when the browser
+      // doesn't support View Transitions or when the user prefers reduced motion.
       if (!document.startViewTransition || reducedMotion) {
         setMode(nextMode);
         return;
       }
 
+      // Anchor the circular reveal at the exact center of the theme toggle button
+      // (using getBoundingClientRect so keyboard Enter/Space activation also originates here).
       const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
       const x = left + width / 2;
       const y = top + height / 2;
+
+      // Calculate the distance to the farthest viewport corner so the circle covers the entire screen.
       const endRadius = Math.hypot(
         Math.max(x, window.innerWidth - x),
         Math.max(y, window.innerHeight - y)
       );
 
+      // Scope custom ::view-transition-* overrides to theme toggles only.
       document.documentElement.classList.add("theme-transition");
+
+      // Capture the current theme snapshot, then synchronously apply both the `.dark` class
+      // and React state via flushSync so the new snapshot includes updated colors and the toggled icon.
       const transition = document.startViewTransition(() => {
         document.documentElement.classList.toggle("dark", nextMode === "dark");
         flushSync(() => setMode(nextMode));
       });
 
+      // Once both old and new snapshots are ready, expand the new theme outward from the button.
       transition.ready
         .then(() => {
           document.documentElement.animate(
@@ -167,6 +179,7 @@ const Navbar = () => {
         })
         .catch(() => {});
 
+      // Clean up the scoping class after the transition finishes (or is interrupted by a rapid click).
       transition.finished.finally(() => {
         document.documentElement.classList.remove("theme-transition");
       });

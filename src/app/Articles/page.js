@@ -1,3 +1,5 @@
+// App Router Server Component: exports static metadata and prerenders the build-time Medium snapshot
+// so `/Articles` renders immediately while ArticlesView refreshes live posts in the background.
 import snapshot from '@/data/medium-posts.json'
 import ArticlesView from './ArticlesView'
 

@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Next.js 16 uses Turbopack by default; pin the workspace root so builds don't walk up to parent lockfiles.
   turbopack: { root: __dirname },
   reactStrictMode: false,
   async headers() {

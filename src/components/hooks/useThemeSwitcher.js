@@ -1,5 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 
+// React 19 / App Router upgrade: replaced the old useState + useEffect localStorage reader
+// with `useSyncExternalStore` so SSR hydration never mismatches and OS/tab theme changes stay in sync.
 const systemQuery = '(prefers-color-scheme: dark)'
 const preferenceChanged = 'portfolio-theme-change'
 let sessionPreference

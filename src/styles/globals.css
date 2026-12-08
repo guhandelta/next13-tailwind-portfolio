@@ -69,6 +69,8 @@ img {
   }
 }
 
+/* Theme toggle View Transition: disable the default cross-fade so the new theme
+   expands cleanly as a circular clip-path from the toggle button over the old snapshot. */
 .theme-transition::view-transition-old(root),
 .theme-transition::view-transition-new(root) {
   animation: none;
@@ -76,6 +78,8 @@ img {
 }
 .theme-transition::view-transition-old(root) { z-index: 1; }
 .theme-transition::view-transition-new(root) { z-index: 9999; }
+
+/* Respect reduced-motion preferences for all view transition pseudo-elements. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
