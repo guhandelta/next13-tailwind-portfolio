@@ -5,6 +5,7 @@ import '@/styles/globals.css'
 import Footer from '@/components/Footer'
 import MotionPreferences from '@/components/MotionPreferences'
 import Navbar from '@/components/Navbar'
+import SneakyNinja from '@/components/SneakyNinja'
 
 // App Router Metadata API replaces `next/head` from Next.js 13.
 export const metadata = {
@@ -37,6 +38,7 @@ export default function RootLayout({ children }) {
           <Navbar />
           {children}
           <Footer />
+          <SneakyNinja />
         </MotionPreferences>
       </body>
     </html>

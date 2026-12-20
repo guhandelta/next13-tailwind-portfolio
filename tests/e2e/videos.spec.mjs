@@ -92,3 +92,20 @@ test('renders static videos immediately and refreshes in the background without 
   releaseFetch()
   await expect(page.getByRole('heading', { name: 'Brand New Upload' })).toBeVisible()
 })
+
+test('plays a muted interactive inline preview on hover and clears it on mouse leave', async ({ page }) => {
+  await page.route('https://www.youtube-nocookie.com/embed/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<html><body>Player</body></html>' })
+  )
+  await page.goto('/videos')
+  const firstCard = page.locator('article.project-card').first()
+  await expect(firstCard.locator('iframe')).toHaveCount(0)
+
+  await firstCard.hover()
+  const iframe = firstCard.locator('iframe')
+  await expect(iframe).toBeVisible({ timeout: 2000 })
+  await expect(iframe).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/[\w-]+\?.*autoplay=1.*mute=1/)
+
+  await page.mouse.move(0, 0)
+  await expect(firstCard.locator('iframe')).toHaveCount(0)
+})

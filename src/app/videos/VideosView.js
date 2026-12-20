@@ -17,17 +17,106 @@ async function loadVideos({ playlist, page } = {}, signal) {
 }
 
 function VideoCard({ video, featured }) {
+  const [previewing, setPreviewing] = useState(false)
+  const [pinned, setPinned] = useState(false)
+  const hoverTimer = useRef(null)
+
+  const clearHoverTimer = () => {
+    if (hoverTimer.current) {
+      clearTimeout(hoverTimer.current)
+      hoverTimer.current = null
+    }
+  }
+
+  useEffect(() => clearHoverTimer, [])
+
+  const handleMouseEnter = () => {
+    if (pinned) return
+    clearHoverTimer()
+    // Short debounce avoids spawning iframes when sweeping the cursor across cards.
+    hoverTimer.current = setTimeout(() => setPreviewing(true), 250)
+  }
+
+  const handleMouseLeave = () => {
+    clearHoverTimer()
+    if (!pinned) setPreviewing(false)
+  }
+
+  const active = previewing || pinned
+  const embedParams = new URLSearchParams({
+    autoplay: '1',
+    mute: pinned ? '0' : '1',
+    playsinline: '1',
+    rel: '0',
+    modestbranding: '1',
+  })
+  const embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?${embedParams}`
+
   return (
-    <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`} target="_blank" rel="noopener noreferrer" className="project-card focus-visible:outline focus-visible:outline-2">
+    <article
+      className="project-card"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
       <div className="relative aspect-video bg-slate-800">
-        <Image unoptimized src={video.thumbnail || `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`} alt="" fill sizes={featured ? '100vw' : '33vw'} loading={featured ? 'eager' : 'lazy'} className="object-cover" />
+        {active ? (
+          <iframe
+            src={embedSrc}
+            title={video.title}
+            className="h-full w-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => { clearHoverTimer(); setPinned(true) }}
+            aria-label={`Play ${video.title} inline`}
+            className="group relative block h-full w-full cursor-pointer text-left focus-visible:outline focus-visible:outline-2"
+          >
+            <Image
+              unoptimized
+              src={video.thumbnail || `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`}
+              alt=""
+              fill
+              sizes={featured ? '100vw' : '33vw'}
+              loading={featured ? 'eager' : 'lazy'}
+              className="object-cover"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/75 text-white shadow-lg">
+                ▶
+              </span>
+            </span>
+          </button>
+        )}
       </div>
-      <div className="p-4">
-        {featured && <p className="mb-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300">Latest upload</p>}
-        <h2 className={featured ? 'text-3xl font-bold sm:text-xl' : 'font-semibold'}>{video.title}</h2>
-        <p className="mt-2 text-sm">Watch on YouTube ↗</p>
+      <div className="flex items-start justify-between gap-3 p-4">
+        <a
+          href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block flex-1 focus-visible:outline focus-visible:outline-2"
+        >
+          {featured && <p className="mb-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300">Latest upload</p>}
+          <h2 className={featured ? 'text-3xl font-bold sm:text-xl hover:underline' : 'font-semibold hover:underline'}>{video.title}</h2>
+          <p className="mt-2 text-sm">Watch on YouTube ↗</p>
+        </a>
+        {pinned && (
+          <button
+            type="button"
+            onClick={() => { setPinned(false); setPreviewing(false) }}
+            className="shrink-0 rounded-md border border-current/30 px-2.5 py-1 text-xs font-semibold hover:bg-dark/5 dark:hover:bg-light/10"
+          >
+            Close player
+          </button>
+        )}
       </div>
-    </a>
+    </article>
   )
 }
 

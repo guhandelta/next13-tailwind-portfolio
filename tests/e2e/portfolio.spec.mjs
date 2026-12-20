@@ -238,3 +238,30 @@ test('renders Articles statically with images, dark-mode contrast, and backgroun
   releaseFetch()
   await expect(page.getByRole('heading', { name: 'Fresh Background Post' })).toBeVisible()
 })
+
+test('catches the sneaky ninja, links Yes to Syndicate Ledger, and walks away on No', async ({ page }) => {
+  await page.goto('/')
+  const ninja = page.getByTestId('sneaky-ninja-button')
+  await expect(ninja).toBeVisible({ timeout: 8000 })
+  await ninja.click()
+
+  const dialog = page.getByRole('dialog')
+  await expect(page.getByTestId('sad-ninja')).toBeVisible()
+  await expect(dialog).toContainText("Ok, you've got me, would you help me solve a crime?")
+  await expect(dialog.getByRole('link', { name: 'Yes', exact: true })).toHaveAttribute(
+    'href',
+    'https://github.com/guhandelta/Syndicate-Ledger'
+  )
+
+  await dialog.getByRole('button', { name: 'No', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByTestId('sneaky-ninja-layer')).toHaveCount(0, { timeout: 6000 })
+})
+
+test('hides the peeking sneaky ninja when the page scrolls', async ({ page }) => {
+  await page.goto('/experience')
+  const ninja = page.getByTestId('sneaky-ninja-button')
+  await expect(ninja).toBeVisible({ timeout: 8000 })
+  await page.evaluate(() => window.scrollBy(0, 200))
+  await expect(ninja).toHaveCount(0, { timeout: 2000 })
+})
